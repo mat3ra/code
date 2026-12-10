@@ -239,6 +239,12 @@ export class JsonSchemaValidator {
                 ? `${error.instancePath}/${offendingKey}`
                 : error.instancePath;
 
+            // An error of the root (a failed root `oneOf` or `discriminator`) names no field: the
+            // fields' own errors say what is wrong, and `rawErrors` keep it.
+            if (!instancePath) {
+                return;
+            }
+
             pointer.set(result, instancePath, code);
         });
 

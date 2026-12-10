@@ -61,6 +61,52 @@ describe("JsonSchemaValidator.transformErrors", () => {
             },
         });
     });
+
+    it("leaves out a root error such as a failed root oneOf: it names no field", () => {
+        const transformed = jsonSchemaValidator.transformErrors([
+            {
+                instancePath: "/payload/name",
+                schemaPath: "#/oneOf/1/properties/payload/properties/name/type",
+                keyword: "type",
+                params: { type: "string" },
+                message: "must be string",
+            },
+            {
+                instancePath: "",
+                schemaPath: "#/oneOf",
+                keyword: "oneOf",
+                params: { passingSchemas: null },
+                message: "must match exactly one schema in oneOf",
+            },
+        ] as never);
+
+        expect(transformed).to.deep.equal({ payload: { name: "FORMAT_ERROR" } });
+    });
+
+    it("reports an unknown tag of a root discriminator at the tag, without throwing", () => {
+        const schema = {
+            $id: "test/code-validator-root-discriminator",
+            type: "object",
+            properties: {
+                kind: { enum: ["text", "count"] },
+                value: {},
+            },
+            required: ["kind"],
+            discriminator: { propertyName: "kind" },
+            oneOf: [
+                { properties: { kind: { const: "text" }, value: { type: "string" } } },
+                { properties: { kind: { const: "count" }, value: { type: "number" } } },
+            ],
+        };
+
+        const { isValid, errors } = jsonSchemaValidator.validateAndClean(
+            { kind: "other", value: 1 },
+            schema,
+        );
+
+        expect(isValid).to.equal(false);
+        expect(errors).to.deep.equal({ kind: "FORMAT_ERROR" });
+    });
 });
 
 describe("JsonSchemaValidator.validateAndClean", () => {
