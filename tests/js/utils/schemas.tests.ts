@@ -19,23 +19,27 @@ import {
     UNEVEN_TREE,
 } from "../fixtures/rjsf_schemas";
 
+// RJSF 6 dropped `enumNames`: options are `oneOf` entries with a `const` and a `title`.
+const constsOf = (propertySchema) => propertySchema.oneOf.map((option) => option.const);
+const titlesOf = (propertySchema) => propertySchema.oneOf.map((option) => option.title);
+
 describe("RJSF schema", () => {
     it("dependencies block can be created from tree", () => {
         const dependencies = buildDependencies([TREE_SIMPLE]);
 
         const [aCase] = dependencies.dependencies.type.oneOf;
-        expect(aCase.properties.subtype.enum).to.have.ordered.members(["b", "c"]);
-        expect(aCase.properties.subtype.enumNames).to.have.ordered.members(["B", "C"]);
+        expect(constsOf(aCase.properties.subtype)).to.have.ordered.members(["b", "c"]);
+        expect(titlesOf(aCase.properties.subtype)).to.have.ordered.members(["B", "C"]);
 
         const [bCase, cCase] = aCase.dependencies.subtype.oneOf;
-        expect(bCase.properties.subtype.enum).to.have.length(1);
-        expect(bCase.properties.subsubtype.enum).to.have.ordered.members(["d", "e"]);
-        expect(bCase.properties.subsubtype.enumNames).to.have.ordered.members(["D", "E"]);
+        expect(constsOf(bCase.properties.subtype)).to.have.length(1);
+        expect(constsOf(bCase.properties.subsubtype)).to.have.ordered.members(["d", "e"]);
+        expect(titlesOf(bCase.properties.subsubtype)).to.have.ordered.members(["D", "E"]);
         expect(bCase).to.not.have.property("dependencies");
 
-        expect(cCase.properties.subtype.enum).to.have.length(1);
-        expect(cCase.properties.subsubtype.enum).to.have.ordered.members(["f", "g"]);
-        expect(cCase.properties.subsubtype.enumNames).to.have.ordered.members(["F", "G"]);
+        expect(constsOf(cCase.properties.subtype)).to.have.length(1);
+        expect(constsOf(cCase.properties.subsubtype)).to.have.ordered.members(["f", "g"]);
+        expect(titlesOf(cCase.properties.subsubtype)).to.have.ordered.members(["F", "G"]);
         expect(cCase).to.not.have.property("dependencies");
     });
 
@@ -43,36 +47,40 @@ describe("RJSF schema", () => {
         const dependencies = buildDependencies([TREE_ADVANCED]);
 
         const [aCase] = dependencies.dependencies.type.oneOf;
-        expect(aCase.properties.staticA2.enum).to.have.members([true]);
-        expect(aCase.properties.staticA2.enumNames).to.have.members(["true"]);
+        expect(constsOf(aCase.properties.staticA2)).to.have.members([true]);
+        expect(titlesOf(aCase.properties.staticA2)).to.have.members(["true"]);
 
         const [bCase, cCase] = aCase.dependencies.subtype.oneOf;
         expect(bCase.properties).not.to.haveOwnProperty("staticC");
 
-        expect(cCase.properties.staticC.enum).to.have.members(["static_c"]);
-        expect(cCase.properties.staticC.enumNames).to.have.members(["static_c"]);
+        expect(constsOf(cCase.properties.staticC)).to.have.members(["static_c"]);
+        expect(titlesOf(cCase.properties.staticC)).to.have.members(["static_c"]);
     });
 
     it("should create static options from terminal nodes of dependency tree", () => {
         const dependencies = buildDependencies([TREE_STATIC_TERMINAL]);
 
         const [typeCase] = dependencies.dependencies.type.oneOf;
-        expect(typeCase.properties.type.enum).to.have.members(["a"]);
-        expect(typeCase.properties.subtype.enum).to.have.members(["b", "c"]);
+        expect(constsOf(typeCase.properties.type)).to.have.members(["a"]);
+        expect(constsOf(typeCase.properties.subtype)).to.have.members(["b", "c"]);
 
         const [bCase, cCase] = typeCase.dependencies.subtype.oneOf;
-        expect(bCase.properties.subtype.enum).to.have.members(["b"]);
+        expect(constsOf(bCase.properties.subtype)).to.have.members(["b"]);
 
-        expect(cCase.properties.subtype.enum).to.have.members(["c"]);
-        expect(cCase.properties.subsubtype.enum).to.have.members(["c1", "c2"]);
+        expect(constsOf(cCase.properties.subtype)).to.have.members(["c"]);
+        expect(constsOf(cCase.properties.subsubtype)).to.have.members(["c1", "c2"]);
 
         const [c1Case, c2Case] = cCase.dependencies.subsubtype.oneOf;
         expect(c1Case).to.not.be.undefined;
-        expect(c1Case.properties.subsubtype.enum).to.have.members(["c1"]);
-        expect(c1Case.properties.static.enum).to.have.members(["static1", "static2", "static3"]);
+        expect(constsOf(c1Case.properties.subsubtype)).to.have.members(["c1"]);
+        expect(constsOf(c1Case.properties.static)).to.have.members([
+            "static1",
+            "static2",
+            "static3",
+        ]);
 
         expect(c2Case).to.not.be.undefined;
-        expect(c2Case.properties.subsubtype.enum).to.have.members(["c2"]);
+        expect(constsOf(c2Case.properties.subsubtype)).to.have.members(["c2"]);
     });
 
     it("can be created with dependencies from schema", () => {
@@ -85,17 +93,17 @@ describe("RJSF schema", () => {
         expect(rjsfSchema).to.have.property("dependencies");
     });
 
-    it("enum and enumNames can be added to schema properties", () => {
+    it("options with titles can be added to schema properties", () => {
         const rjsfSchema = getSchemaWithDependencies({
             schema: EXAMPLE_SCHEMA,
             nodes: [TREE_SIMPLE],
             modifyProperties: true,
         });
         expect(rjsfSchema.type).to.be.eql(EXAMPLE_SCHEMA.type);
-        expect(rjsfSchema.properties.type).to.have.property("enum");
-        expect(rjsfSchema.properties.type.enum).to.be.eql(["a"]);
-        expect(rjsfSchema.properties.type).to.have.property("enumNames");
-        expect(rjsfSchema.properties.type.enumNames).to.be.eql(["A"]);
+        expect(rjsfSchema.properties.type).to.not.have.property("enum");
+        expect(constsOf(rjsfSchema.properties.type)).to.be.eql(["a"]);
+        expect(rjsfSchema.properties.type).to.not.have.property("enumNames");
+        expect(titlesOf(rjsfSchema.properties.type)).to.be.eql(["A"]);
         expect(rjsfSchema).to.have.property("dependencies");
     });
 
@@ -103,21 +111,21 @@ describe("RJSF schema", () => {
         const dependencies = buildDependencies([UNEVEN_TREE]);
 
         const [typeCase] = dependencies.dependencies.type.oneOf;
-        expect(typeCase.properties.type.enum).to.have.members(["a"]);
-        expect(typeCase.properties.subtype.enum).to.have.members(["b", "c", "d"]);
+        expect(constsOf(typeCase.properties.type)).to.have.members(["a"]);
+        expect(constsOf(typeCase.properties.subtype)).to.have.members(["b", "c", "d"]);
 
         const [bCase, cCase, dCase] = typeCase.dependencies.subtype.oneOf;
-        expect(bCase.properties.subtype.enum).to.have.members(["b"]);
+        expect(constsOf(bCase.properties.subtype)).to.have.members(["b"]);
 
-        expect(cCase.properties.subtype.enum).to.have.members(["c"]);
-        expect(cCase.properties.subsubtype.enum).to.have.members(["c1", "c2"]);
+        expect(constsOf(cCase.properties.subtype)).to.have.members(["c"]);
+        expect(constsOf(cCase.properties.subsubtype)).to.have.members(["c1", "c2"]);
 
-        expect(dCase.properties.subtype.enum).to.have.members(["d"]);
-        expect(dCase.properties.subsubtype.enum).to.have.members(["d1"]);
+        expect(constsOf(dCase.properties.subtype)).to.have.members(["d"]);
+        expect(constsOf(dCase.properties.subsubtype)).to.have.members(["d1"]);
 
         const [xCase] = dCase.dependencies.subsubtype.oneOf;
-        expect(xCase.properties.subsubtype.enum).to.have.members(["d1"]);
-        expect(xCase.properties.propX.enum).to.have.members(["x"]);
+        expect(constsOf(xCase.properties.subsubtype)).to.have.members(["d1"]);
+        expect(constsOf(xCase.properties.propX)).to.have.members(["x"]);
     });
 });
 

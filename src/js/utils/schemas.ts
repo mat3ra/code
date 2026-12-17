@@ -41,12 +41,19 @@ export function typeofSchema(schema: JSONSchema7) {
     }
 }
 
-function extractEnumOptions(nodes?: Node[]) {
+/**
+ * Select options as `oneOf` entries with a `const` and a `title`: RJSF 6 dropped `enumNames`.
+ */
+function toOptions(values: (string | boolean)[], titles: string[]): JSONSchema7 {
+    return { oneOf: values.map((value, index) => ({ const: value, title: titles[index] })) };
+}
+
+function extractEnumOptions(nodes?: Node[]): JSONSchema7 {
     if (!nodes || !nodes.length) return {};
-    return {
-        enum: nodes.map((node) => node.data.value),
-        enumNames: nodes.map((node) => node.data.name),
-    };
+    return toOptions(
+        nodes.map((node) => node.data.value),
+        nodes.map((node) => node.data.name),
+    );
 }
 
 function substituteName(value: unknown, mapping?: SubstitutionMap) {
@@ -58,14 +65,15 @@ function substituteName(value: unknown, mapping?: SubstitutionMap) {
 
 function createStaticFields(node: Node) {
     if (!node.staticOptions) return {};
-    const fields: { [key: string]: { enum: string[] | boolean[]; enumNames: string[] } } = {};
+    const fields: { [key: string]: JSONSchema7 } = {};
     node.staticOptions
         .filter((o) => o.key && o.values)
         .forEach((o) => {
-            fields[o.key] = {
-                enum: o.values,
-                enumNames: o.values.map((v) => substituteName(v, o.namesMap)),
-            };
+            const { values } = o;
+            fields[o.key] = toOptions(
+                values,
+                values.map((v) => substituteName(v, o.namesMap)),
+            );
         });
     return fields;
 }
@@ -109,7 +117,7 @@ interface Props {
     schema?: JSONSchema7;
     // Array of nodes
     nodes: Node[];
-    // Whether properties in main schema should be modified (add `enum` and `enumNames`)
+    // Whether properties in main schema should be modified (add the select options)
     modifyProperties?: boolean;
 }
 
