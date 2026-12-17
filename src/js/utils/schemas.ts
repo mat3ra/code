@@ -43,9 +43,14 @@ export function typeofSchema(schema: JSONSchema7) {
 
 /**
  * Select options as `oneOf` entries with a `const` and a `title`: RJSF 6 dropped `enumNames`.
+ * The `type` is set too: RJSF 6 does not guess it for a `oneOf`.
  */
 function toOptions(values: (string | boolean)[], titles: string[]): JSONSchema7 {
-    return { oneOf: values.map((value, index) => ({ const: value, title: titles[index] })) };
+    const types = new Set(values.map((value) => typeof value as "string" | "boolean"));
+    return {
+        ...(types.size === 1 && { type: [...types][0] }),
+        oneOf: values.map((value, index) => ({ const: value, title: titles[index] })),
+    };
 }
 
 function extractEnumOptions(nodes?: Node[]): JSONSchema7 {

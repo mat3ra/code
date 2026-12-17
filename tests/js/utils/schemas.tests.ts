@@ -30,6 +30,8 @@ describe("RJSF schema", () => {
         const [aCase] = dependencies.dependencies.type.oneOf;
         expect(constsOf(aCase.properties.subtype)).to.have.ordered.members(["b", "c"]);
         expect(titlesOf(aCase.properties.subtype)).to.have.ordered.members(["B", "C"]);
+        // RJSF 6 does not guess the type of a `oneOf` select
+        expect(aCase.properties.subtype.type).to.be.equal("string");
 
         const [bCase, cCase] = aCase.dependencies.subtype.oneOf;
         expect(constsOf(bCase.properties.subtype)).to.have.length(1);
@@ -49,6 +51,7 @@ describe("RJSF schema", () => {
         const [aCase] = dependencies.dependencies.type.oneOf;
         expect(constsOf(aCase.properties.staticA2)).to.have.members([true]);
         expect(titlesOf(aCase.properties.staticA2)).to.have.members(["true"]);
+        expect(aCase.properties.staticA2.type).to.be.equal("boolean");
 
         const [bCase, cCase] = aCase.dependencies.subtype.oneOf;
         expect(bCase.properties).not.to.haveOwnProperty("staticC");
