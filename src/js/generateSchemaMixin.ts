@@ -17,13 +17,34 @@ import fs from "fs";
 import type { JSONSchema7 } from "json-schema";
 
 /**
- * Determines if a property should use requiredProp() or prop()
- * @param propertyName - Name of the property
- * @param requiredProperties - Array of required property names
- * @returns - True if property is required
+ * Determines if a property's schema accepts null: its `type` or `enum` lists null, or a `oneOf` /
+ * `anyOf` entry does.
+ * @param propertySchema - The property's schema
+ * @returns - True if null is a valid value
  */
-function isRequiredProperty(propertyName: string, requiredProperties: string[]): boolean {
-    return requiredProperties.includes(propertyName);
+function allowsNull(propertySchema: JSONSchema7): boolean {
+    const { type, enum: enumValues, oneOf = [], anyOf = [] } = propertySchema;
+    if (type === "null" || (Array.isArray(type) && type.includes("null"))) return true;
+    if (enumValues?.includes(null)) return true;
+    return [...oneOf, ...anyOf].some(
+        (subSchema) => typeof subSchema === "object" && allowsNull(subSchema),
+    );
+}
+
+/**
+ * Determines if a property should use requiredProp() or prop(). requiredProp() throws on null,
+ * so a required property whose schema allows null uses prop().
+ * @param propertyName - Name of the property
+ * @param propertySchema - The property's schema
+ * @param requiredProperties - Array of required property names
+ * @returns - True if the getter should use requiredProp()
+ */
+function usesRequiredProp(
+    propertyName: string,
+    propertySchema: JSONSchema7,
+    requiredProperties: string[],
+): boolean {
+    return requiredProperties.includes(propertyName) && !allowsNull(propertySchema);
 }
 
 /**
@@ -124,9 +145,10 @@ function generateMixinFunction(
     code += `    const properties: InMemoryEntity<${mixinTypeName}> & ${mixinTypeName} = {\n`;
 
     for (let i = 0; i < propertyEntries.length; i++) {
-        const [propertyName] = propertyEntries[i];
-        const isRequired = isRequiredProperty(propertyName, required);
-        const methodName = isRequired ? "requiredProp" : "prop";
+        const [propertyName, propertySchema] = propertyEntries[i];
+        const methodName = usesRequiredProp(propertyName, propertySchema as JSONSchema7, required)
+            ? "requiredProp"
+            : "prop";
         const typeAnnotation = generateTypeAnnotation(propertyName, schemaName);
 
         code += `get ${propertyName}() {\n`;

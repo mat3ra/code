@@ -6,7 +6,7 @@ import path from "path";
 
 import generateShemaMixin from "../../src/js/generateSchemaMixin";
 
-describe("generateSchemaMixin Tests", function () {
+describe("generateSchemaMixin Tests", function generateSchemaMixinTests() {
     // Increase timeout to 10 seconds because generateShemaMixin runs ESLint autofix
     // which can take several seconds to complete, especially on first run
     this.timeout(10000);
@@ -206,6 +206,34 @@ describe("generateSchemaMixin Tests", function () {
             expect(() => {
                 generateShemaMixin(mockSchemas, outputPaths);
             }).to.not.throw();
+        });
+    });
+
+    describe("generateShemaMixin - Required getters", () => {
+        it("should read a required property that allows null with prop(), not requiredProp()", () => {
+            const outputPath = path.join(tempDir, "NullableSchemaMixin.ts");
+            const schemas: JSONSchema7[] = [
+                {
+                    $id: "property/holder",
+                    title: "Property Holder",
+                    type: "object",
+                    properties: {
+                        name: { type: "string" },
+                        cbm: { type: ["number", "null"] },
+                        decomposes_to: { oneOf: [{ type: "array" }, { type: "null" }] },
+                        bulk_modulus: { anyOf: [{ type: "object" }, { type: "null" }] },
+                    },
+                    required: ["name", "cbm", "decomposes_to", "bulk_modulus"],
+                },
+            ];
+
+            generateShemaMixin(schemas, { "property/holder": outputPath });
+
+            const generatedCode = fs.readFileSync(outputPath, "utf-8");
+            expect(generatedCode).to.include('return this.requiredProp("name");');
+            expect(generatedCode).to.include('return this.prop("cbm");');
+            expect(generatedCode).to.include('return this.prop("decomposes_to");');
+            expect(generatedCode).to.include('return this.prop("bulk_modulus");');
         });
     });
 
