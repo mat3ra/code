@@ -32,19 +32,22 @@ function allowsNull(propertySchema: JSONSchema7): boolean {
 }
 
 /**
- * Determines if a property should use requiredProp() or prop(). requiredProp() throws on null,
- * so a required property whose schema allows null uses prop().
+ * Generates the getter's read of a property: requiredProp() for a required property, prop() for an
+ * optional one. requiredProp() throws on null, so a required property whose schema allows null is
+ * read with prop(name, null), which is typed as the schema's `T | null`.
  * @param propertyName - Name of the property
  * @param propertySchema - The property's schema
  * @param requiredProperties - Array of required property names
- * @returns - True if the getter should use requiredProp()
+ * @returns - The call expression, e.g. `this.requiredProp("name")`
  */
-function usesRequiredProp(
+function generatePropertyRead(
     propertyName: string,
     propertySchema: JSONSchema7,
     requiredProperties: string[],
-): boolean {
-    return requiredProperties.includes(propertyName) && !allowsNull(propertySchema);
+): string {
+    if (!requiredProperties.includes(propertyName)) return `this.prop("${propertyName}")`;
+    if (allowsNull(propertySchema)) return `this.prop("${propertyName}", null)`;
+    return `this.requiredProp("${propertyName}")`;
 }
 
 /**
@@ -146,13 +149,15 @@ function generateMixinFunction(
 
     for (let i = 0; i < propertyEntries.length; i++) {
         const [propertyName, propertySchema] = propertyEntries[i];
-        const methodName = usesRequiredProp(propertyName, propertySchema as JSONSchema7, required)
-            ? "requiredProp"
-            : "prop";
+        const propertyRead = generatePropertyRead(
+            propertyName,
+            propertySchema as JSONSchema7,
+            required,
+        );
         const typeAnnotation = generateTypeAnnotation(propertyName, schemaName);
 
         code += `get ${propertyName}() {\n`;
-        code += `return this.${methodName}("${propertyName}");\n`;
+        code += `return ${propertyRead};\n`;
         code += `},\n`;
         code += `set ${propertyName}(value: ${typeAnnotation}) {\n`;
         code += `this.setProp("${propertyName}", value);\n`;

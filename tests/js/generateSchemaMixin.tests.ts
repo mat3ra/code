@@ -210,7 +210,7 @@ describe("generateSchemaMixin Tests", function generateSchemaMixinTests() {
     });
 
     describe("generateShemaMixin - Required getters", () => {
-        it("should read a required property that allows null with prop(), not requiredProp()", () => {
+        it("should read a required property that allows null with prop(name, null), not requiredProp()", () => {
             const outputPath = path.join(tempDir, "NullableSchemaMixin.ts");
             const schemas: JSONSchema7[] = [
                 {
@@ -231,9 +231,9 @@ describe("generateSchemaMixin Tests", function generateSchemaMixinTests() {
 
             const generatedCode = fs.readFileSync(outputPath, "utf-8");
             expect(generatedCode).to.include('return this.requiredProp("name");');
-            expect(generatedCode).to.include('return this.prop("cbm");');
-            expect(generatedCode).to.include('return this.prop("decomposes_to");');
-            expect(generatedCode).to.include('return this.prop("bulk_modulus");');
+            expect(generatedCode).to.include('return this.prop("cbm", null);');
+            expect(generatedCode).to.include('return this.prop("decomposes_to", null);');
+            expect(generatedCode).to.include('return this.prop("bulk_modulus", null);');
         });
     });
 
