@@ -159,3 +159,153 @@ describe("JsonSchemaValidator.validateAndClean", () => {
         expect(Object.prototype.hasOwnProperty.call(result.validated, "slug")).to.equal(true);
     });
 });
+
+describe("JsonSchemaValidator.validateAndClean: fields the schema does not define", () => {
+    const unknown = { junk: 1 };
+
+    function clean(data: object, schema: object) {
+        return new JsonSchemaValidator().validateAndClean(data, {
+            $id: "test/code-validator-undefined-fields",
+            type: "object",
+            ...schema,
+        });
+    }
+
+    it("drops them at every level, in lists too", () => {
+        const { isValid, validated } = clean(
+            {
+                job: { name: "job", ...unknown, compute: { nodes: 1, ...unknown } },
+                units: [{ name: "unit", ...unknown }],
+            },
+            {
+                properties: {
+                    job: {
+                        type: "object",
+                        properties: {
+                            name: { type: "string" },
+                            compute: { type: "object", properties: { nodes: { type: "number" } } },
+                        },
+                    },
+                    units: {
+                        type: "array",
+                        items: { type: "object", properties: { name: { type: "string" } } },
+                    },
+                },
+            },
+        );
+
+        expect(isValid).to.equal(true);
+        expect(validated).to.deep.equal({
+            job: { name: "job", compute: { nodes: 1 } },
+            units: [{ name: "unit" }],
+        });
+    });
+
+    it("keeps the fields of every allOf branch and drops the rest", () => {
+        const { validated } = clean(
+            { job: { name: "job", tags: ["a"], ...unknown } },
+            {
+                properties: {
+                    job: {
+                        type: "object",
+                        allOf: [
+                            { properties: { name: { type: "string" } } },
+                            { properties: { tags: { type: "array" } } },
+                        ],
+                    },
+                },
+            },
+        );
+
+        expect(validated).to.deep.equal({ job: { name: "job", tags: ["a"] } });
+    });
+
+    it("keeps them where the schema sets additionalProperties, at the root too", () => {
+        const data = { name: "a", ...unknown, scope: { global: 1, ...unknown } };
+        const { validated } = clean(structuredClone(data), {
+            properties: {
+                name: { type: "string" },
+                scope: {
+                    type: "object",
+                    properties: { global: { type: "number" } },
+                    additionalProperties: { type: "number" },
+                },
+            },
+            additionalProperties: true,
+        });
+
+        expect(validated).to.deep.equal(data);
+    });
+
+    it("keeps the content of an object whose schema defines no properties", () => {
+        const data = { metadata: { any: { thing: 1 } } };
+        const { validated } = clean(structuredClone(data), {
+            properties: { metadata: { type: "object" } },
+        });
+
+        expect(validated).to.deep.equal(data);
+    });
+
+    it("drops them in the matching branch of a discriminated union", () => {
+        const { isValid, validated } = clean(
+            { units: [{ type: "io", source: "s", ...unknown }] },
+            {
+                properties: {
+                    units: {
+                        type: "array",
+                        items: {
+                            type: "object",
+                            discriminator: { propertyName: "type" },
+                            required: ["type"],
+                            oneOf: [
+                                { properties: { type: { const: "map" }, input: {} } },
+                                { properties: { type: { const: "io" }, source: {} } },
+                            ],
+                        },
+                    },
+                },
+            },
+        );
+
+        expect(isValid).to.equal(true);
+        expect(validated).to.deep.equal({ units: [{ type: "io", source: "s" }] });
+    });
+
+    it("keeps the fields a union shares with its parent object", () => {
+        const data = { unit: { name: "unit", type: "io", source: "s" } };
+        const { isValid, validated } = clean(structuredClone(data), {
+            properties: {
+                unit: {
+                    type: "object",
+                    properties: { name: { type: "string" } },
+                    discriminator: { propertyName: "type" },
+                    required: ["type"],
+                    oneOf: [
+                        { properties: { type: { const: "map" }, input: {} } },
+                        { properties: { type: { const: "io" }, source: {} } },
+                    ],
+                },
+            },
+        });
+
+        expect(isValid).to.equal(true);
+        expect(validated).to.deep.equal(data);
+    });
+
+    it("does not let one branch of a plain union drop the fields of another", () => {
+        const data = { shape: { max: 2 } };
+        const { isValid, validated } = clean(structuredClone(data), {
+            properties: {
+                shape: {
+                    anyOf: [
+                        { type: "object", properties: { radius: {} }, required: ["radius"] },
+                        { type: "object", properties: { max: {} }, required: ["max"] },
+                    ],
+                },
+            },
+        });
+
+        expect(isValid).to.equal(true);
+        expect(validated).to.deep.equal(data);
+    });
+});

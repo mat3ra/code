@@ -2,8 +2,9 @@
  * Standalone AJV validator for cleaning and validating JSON against JSON Schema.
  *
  * Why this exists (alongside esse `utils/ajv`):
- * - Compose schemas with `mergeAllOf` and enforce allowlists via `additionalProperties: false`
- *   so callers can reject unknown / system-owned fields.
+ * - Compose schemas with `mergeAllOf` and drop the fields the merged schema does not define, at every
+ *   level, so callers can reject unknown / system-owned fields. A schema that sets
+ *   `additionalProperties` itself decides for its object.
  * - Optionally strip null / empty-string properties before type checks (see constructor options).
  * - Map raw AJV errors into stable nested field → code objects (LIVR-style) for consumers that
  *   need machine-readable validation results.
@@ -13,7 +14,7 @@
  * formats with {@link JsonSchemaValidator.registerExtensions}.
  */
 import { removeEmptyAndNullProperties } from "@mat3ra/esse/dist/js/utils/removeEmptyAndNullProperties";
-import Ajv, { ErrorObject } from "ajv";
+import Ajv, { type SchemaObject, ErrorObject } from "ajv";
 import { AnyValidateFunction } from "ajv/dist/core";
 import addFormats from "ajv-formats";
 import addKeywords from "ajv-keywords";
@@ -64,6 +65,57 @@ function removeEmptyStringProperties(obj: AnyObject): AnyObject {
     });
 
     return obj;
+}
+
+/**
+ * Closes (`additionalProperties: false`) every object that defines `properties`, so AJV drops the
+ * fields it does not define. Takes a merged schema: `allOf` branches would drop each other's fields.
+ *
+ * Some objects stay open, as AJV would drop fields that another part of the schema defines: one with
+ * `oneOf`, `anyOf` or `if` next to its `properties`, and a branch, unless a `discriminator` picks it
+ * and it alone defines the object.
+ */
+function closeObjects(schema: SchemaObject, isWholeObject = true): SchemaObject {
+    if (typeof schema !== "object" || schema === null) {
+        return schema;
+    }
+
+    const { properties, items, additionalProperties, discriminator } = schema;
+    const hasBranches = Boolean(schema.oneOf || schema.anyOf || schema.if);
+    const isBranchWhole = isWholeObject && Boolean(discriminator) && !properties;
+    const closeBranch = (branch: SchemaObject) => closeObjects(branch, isBranchWhole);
+    const closed: SchemaObject = { ...schema };
+
+    if (properties) {
+        closed.properties = Object.fromEntries(
+            Object.entries<SchemaObject>(properties).map(([key, property]) => [
+                key,
+                closeObjects(property),
+            ]),
+        );
+    }
+
+    if (items) {
+        closed.items = Array.isArray(items)
+            ? items.map((item) => closeObjects(item))
+            : closeObjects(items);
+    }
+
+    if (schema.oneOf) {
+        closed.oneOf = schema.oneOf.map(closeBranch);
+    }
+
+    if (schema.anyOf) {
+        closed.anyOf = schema.anyOf.map(closeBranch);
+    }
+
+    if (additionalProperties !== undefined) {
+        closed.additionalProperties = closeObjects(additionalProperties);
+    } else if (properties && isWholeObject && !hasBranches) {
+        closed.additionalProperties = false;
+    }
+
+    return closed;
 }
 
 export class JsonSchemaValidator {
@@ -124,8 +176,10 @@ export class JsonSchemaValidator {
         let validate = this.ajv.getSchema(jsonSchema.$id);
 
         if (!validate) {
-            const schema = mergeAllOf(jsonSchema, { ignoreAdditionalProperties: true });
-            this.ajv.addSchema(schema, jsonSchema.$id);
+            const schema = closeObjects(
+                mergeAllOf(jsonSchema, { ignoreAdditionalProperties: true }),
+            );
+            this.ajv.addSchema({ additionalProperties: false, ...schema }, jsonSchema.$id);
             validate = this.ajv.getSchema(jsonSchema.$id);
         }
 
@@ -265,7 +319,8 @@ export class JsonSchemaValidator {
 
     /**
      * Validates and cleans data against the schema.
-     * Optionally drops null / empty-string properties (constructor options), then AJV removeAdditional.
+     * Optionally drops null / empty-string properties (constructor options), then the fields the schema
+     * does not define.
      */
     validateAndClean(data: AnyObject, jsonSchema: ValidationSchema) {
         const validated = { ...data };
@@ -278,10 +333,7 @@ export class JsonSchemaValidator {
             removeEmptyStringProperties(validated);
         }
 
-        const compiledValidator = this.getCompiledValidator({
-            ...jsonSchema,
-            additionalProperties: false,
-        });
+        const compiledValidator = this.getCompiledValidator(jsonSchema);
         const isValid = compiledValidator(validated);
 
         return {
