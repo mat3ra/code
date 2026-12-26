@@ -52,4 +52,17 @@ describe("Math Tests", () => {
         const tolerance = 0.001;
         expect(math.vEqualWithTolerance(vectorA, vectorB, tolerance)).to.equal(false);
     });
+
+    it("should re-export mathjs functions", () => {
+        expect(math.multiply([1, 2, 3], math.transpose([4, 5, 6]))).to.equal(32);
+        expect(math.max(1, 5, 3)).to.equal(5);
+        expect(math.round(1.23456, 3)).to.equal(1.235);
+    });
+
+    it("should treat floating point noise around integers as zero in mod", () => {
+        [5e-16, -3e-16, 1 - 4e-16].forEach((value) => {
+            expect(math.mod(value, 0)).to.equal(0);
+        });
+        expect(math.mod(-0.25)).to.equal(0.75);
+    });
 });
