@@ -1,5 +1,6 @@
 /* eslint-disable */
-import mathjs from "mathjs";
+// @ts-ignore - TS1479: mathjs types are marked as ESM only, although it ships a CommonJS build too
+import * as mathjs from "mathjs";
 import _ from "underscore";
 
 import { tolerance as TOLERANCE } from "./constants";
@@ -29,8 +30,7 @@ export type Parser = mathjs.Parser;
 export type Distribution = mathjs.Distribution;
 export type FormatOptions = mathjs.FormatOptions;
 export type Help = mathjs.Help;
-export type MathJsChain = mathjs.MathJsChain;
-export type MathJsJson = mathjs.MathJsJson;
+export type MathJsChain<TValue> = mathjs.MathJsChain<TValue>;
 
 /**
  * @summary Zero threshold. Numbers below it are put to zero exactly.
@@ -54,7 +54,7 @@ const product = (v1: number[], v2: number[]) => {
  * @param v Vector
  */
 const vlen = (v: number[]) => {
-    return math.sqrt(product(v, v));
+    return math.sqrt(product(v, v)) as number;
 };
 
 /**

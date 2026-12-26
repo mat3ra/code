@@ -85,7 +85,7 @@ jobs:
       - name: Run JS validate
         uses: ./actions/js/validate
         with:
-          node-version: "14.x"
+          node-version: "22.x"
           skip-eslint: "true"
 
       - name: Run JS tests
