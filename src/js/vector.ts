@@ -1,6 +1,5 @@
 import { Vector3DSchema } from "@mat3ra/esse/dist/js/types";
-
-import { math } from "./math";
+import { Utils } from "@mat3ra/utils";
 
 export class Vector3D {
     static atol = 1e-8;
@@ -43,11 +42,11 @@ export class Vector3D {
         }
         const arr1 = this._value;
         const arr2 = other instanceof Vector3D ? other.value : other;
-        return math.vEqualWithTolerance(arr1, arr2, Vector3D.atol);
+        return Utils.math.vEqualWithTolerance(arr1, arr2, Vector3D.atol);
     }
 
     get norm(): number {
-        return math.vlen(this._value);
+        return Utils.math.vlen(this._value);
     }
 
     translateByVector(vector: Vector3DSchema | Vector3D): Vector3D {
@@ -63,7 +62,7 @@ export class RoundedVector3D extends Vector3D {
     toJSON(skipRounding = false): Vector3DSchema {
         const rounded = skipRounding
             ? this.value
-            : (math.roundArrayOrNumber(
+            : (Utils.math.roundArrayOrNumber(
                   this.value,
                   RoundedVector3D.roundPrecision,
               ) as Vector3DSchema);
@@ -92,10 +91,10 @@ export class RoundedVector3D extends Vector3D {
             ? new RoundedVector3D(other).valueRounded
             : other.valueRounded;
         const atol = RoundedVector3D.atol || 10 ** -RoundedVector3D.roundPrecision;
-        return math.vEqualWithTolerance(arr1, arr2, atol);
+        return Utils.math.vEqualWithTolerance(arr1, arr2, atol);
     }
 
     get normRounded(): number {
-        return math.roundArrayOrNumber(this.norm, RoundedVector3D.roundPrecision) as number;
+        return Utils.math.roundArrayOrNumber(this.norm, RoundedVector3D.roundPrecision) as number;
     }
 }
