@@ -1,7 +1,7 @@
+import { Utils } from "@mat3ra/utils";
 import { expect } from "chai";
 
 import { ArrayWithIds, RoundedArrayWithIds } from "../../src/js/ArrayWithIds";
-import { RoundingMethodEnum } from "../../src/js/math";
 import { ValueWithId } from "../../src/js/ValueWithId";
 
 // Base dataset
@@ -210,7 +210,7 @@ describe("RoundedArrayWithIds Tests", () => {
     it("should round values when converting to JSON", () => {
         const roundedArray = new RoundedArrayWithIds(FLOAT_VALUES, DEFAULT_ROUNDED_IDS, {
             precision: 2,
-            roundingMethod: RoundingMethodEnum.HalfAwayFromZero,
+            roundingMethod: Utils.math.RoundingMethod.HalfAwayFromZero,
         });
         expect(roundedArray.toJSON()).to.deep.equal(ROUNDED_RESULT_2DP);
     });
@@ -218,7 +218,7 @@ describe("RoundedArrayWithIds Tests", () => {
     it("should round array values when converting to JSON", () => {
         const roundedArray = new RoundedArrayWithIds(FLOAT_ARRAYS, [1, 2], {
             precision: 2,
-            roundingMethod: RoundingMethodEnum.HalfAwayFromZero,
+            roundingMethod: Utils.math.RoundingMethod.HalfAwayFromZero,
         });
         expect(roundedArray.toJSON()).to.deep.equal(ROUNDED_ARRAY_RESULT_2DP);
     });

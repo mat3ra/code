@@ -1,6 +1,6 @@
+import { Utils } from "@mat3ra/utils";
 import { expect } from "chai";
 
-import { RoundingMethodEnum } from "../../src/js/math";
 import { RoundedValueWithId, ValueWithId } from "../../src/js/ValueWithId";
 
 // default constructor values
@@ -76,7 +76,7 @@ describe("RoundedValueWithId Tests", () => {
     it("should round numeric values with specified precision", () => {
         const roundedValueWithId = new RoundedValueWithId(TEST_ID, FLOAT_VALUE_TO_ROUND, {
             precision: 3,
-            roundingMethod: RoundingMethodEnum.HalfAwayFromZero,
+            roundingMethod: Utils.math.RoundingMethod.HalfAwayFromZero,
         });
 
         const result = roundedValueWithId.toJSON() as { id: number; value: number };
@@ -86,24 +86,33 @@ describe("RoundedValueWithId Tests", () => {
     it("should round array values with specified precision", () => {
         const roundedValueWithId = new RoundedValueWithId(TEST_ID, ARRAY_OF_FLOATS, {
             precision: 2,
-            roundingMethod: RoundingMethodEnum.HalfAwayFromZero,
+            roundingMethod: Utils.math.RoundingMethod.HalfAwayFromZero,
         });
 
         const result = roundedValueWithId.toJSON() as { id: number; value: number[] };
         expect(result).to.deep.equal({ id: TEST_ID, value: ROUNDED_ARRAY_VALUES });
     });
 
+    it("should round half to even by default, as Python does", () => {
+        // halving coordinates with 9 decimals, e.g. in a 2x2x2 supercell, gives exact halves
+        const coordinate = [0.3905537125, 0.3905537135, -0.3905537125];
+        const { value } = new RoundedValueWithId(TEST_ID, coordinate).toJSON() as {
+            value: number[];
+        };
+        expect(value).to.deep.equal([0.390553712, 0.390553714, -0.390553712]);
+    });
+
     it("should properly apply bankers rounding when specified", () => {
         const roundToEvenCase1 = new RoundedValueWithId(TEST_ID, VALUE_AT_HALF_TO_EVEN_DOWN, {
             precision: 0,
-            roundingMethod: RoundingMethodEnum.Bankers,
+            roundingMethod: Utils.math.RoundingMethod.Bankers,
         });
         const result1 = roundToEvenCase1.toJSON() as { id: number; value: number };
         expect(result1.value).to.equal(EXPECTED_EVEN_DOWN);
 
         const roundToEvenCase2 = new RoundedValueWithId(TEST_ID, VALUE_AT_HALF_TO_EVEN_UP, {
             precision: 0,
-            roundingMethod: RoundingMethodEnum.Bankers,
+            roundingMethod: Utils.math.RoundingMethod.Bankers,
         });
         const result2 = roundToEvenCase2.toJSON() as { id: number; value: number };
         expect(result2.value).to.equal(EXPECTED_EVEN_UP);

@@ -22,7 +22,7 @@ jobs:
       - name: Checkout actions repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Exabyte-io/actions
+          repository: mat3ra/actions
           token: ${{ secrets.BOT_GITHUB_TOKEN }}
           path: actions
 
@@ -50,7 +50,7 @@ jobs:
       - name: Checkout actions repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Exabyte-io/actions
+          repository: mat3ra/actions
           token: ${{ secrets.BOT_GITHUB_TOKEN }}
           path: actions
 
@@ -78,14 +78,14 @@ jobs:
       - name: Checkout actions repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Exabyte-io/actions
+          repository: mat3ra/actions
           token: ${{ secrets.BOT_GITHUB_TOKEN }}
           path: actions
 
       - name: Run JS validate
         uses: ./actions/js/validate
         with:
-          node-version: "14.x"
+          node-version: "22.x"
           skip-eslint: "true"
 
       - name: Run JS tests
@@ -99,7 +99,7 @@ jobs:
       - run-py-tests
       - run-py-linter
     runs-on: ubuntu-latest
-    if: (github.repository != 'Exabyte-io/template-definitions-js-py') && (github.ref_name == 'main')
+    if: (github.repository != 'mat3ra/template-definitions-js-py') && (github.ref_name == 'main')
 
     steps:
       - name: Checkout this repository
@@ -108,7 +108,7 @@ jobs:
       - name: Checkout actions repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Exabyte-io/actions
+          repository: mat3ra/actions
           token: ${{ secrets.BOT_GITHUB_TOKEN }}
           path: actions
 
@@ -124,7 +124,7 @@ jobs:
       - run-py-tests
       - run-py-linter
     runs-on: ubuntu-latest
-    if: (github.repository != 'Exabyte-io/template-definitions-js-py') && (github.ref_name == 'main')
+    if: (github.repository != 'mat3ra/template-definitions-js-py') && (github.ref_name == 'main')
 
     steps:
       - name: Checkout this repository
@@ -135,7 +135,7 @@ jobs:
       - name: Checkout actions repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Exabyte-io/actions
+          repository: mat3ra/actions
           token: ${{ secrets.BOT_GITHUB_TOKEN }}
           path: actions
 
@@ -150,25 +150,25 @@ jobs:
 #  create-pr-in-a-dependant:
 #    needs: [publish-js-package]
 #    runs-on: ubuntu-latest
-#    if: (github.repository != 'Exabyte-io/template-definitions') && (github.ref_name == 'main')
+#    if: (github.repository != 'mat3ra/template-definitions') && (github.ref_name == 'main')
 #    strategy:
 #      matrix:
 #        target-repository:
-#          - Exabyte-io/ade.js
-#          - Exabyte-io/application-flavors
-#          - Exabyte-io/ide.js
-#          - Exabyte-io/made.js
-#          - Exabyte-io/mode.js
-#          - Exabyte-io/prode.js
-#          - Exabyte-io/wode.js
-#          - Exabyte-io/materials-designer
-#          - Exabyte-io/web-app
+#          - mat3ra/ade
+#          - mat3ra/application-flavors
+#          - mat3ra/ide
+#          - mat3ra/made
+#          - mat3ra/mode
+#          - mat3ra/prode
+#          - mat3ra/wode
+#          - mat3ra/materials-designer
+#          - mat3ra/web-app
 #
 #    steps:
 #      - name: Checkout actions repository
 #        uses: actions/checkout@v4
 #        with:
-#          repository: Exabyte-io/actions
+#          repository: mat3ra/actions
 #          token: ${{ secrets.BOT_GITHUB_TOKEN }}
 #          path: actions
 #
@@ -177,5 +177,5 @@ jobs:
 #        with:
 #          github-token: ${{ secrets.BOT_GITHUB_TOKEN }}
 #          target-repository: ${{ matrix.target-repository }}
-#          source-package-name: "@exabyte-io/code.js"
+#          source-package-name: "@mat3ra/code.js"
 #          target-version: ${{ needs.publish-js-package.outputs.release-version }}

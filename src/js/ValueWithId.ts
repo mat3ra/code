@@ -1,6 +1,7 @@
 import { ObjectWithIdAndValueSchema } from "@mat3ra/esse/dist/js/types";
+import { Utils } from "@mat3ra/utils";
 
-import { math, RoundingMethodEnum } from "./math";
+const { RoundingMethod } = Utils.math;
 
 interface ValueWithIdSchema<T> {
     id: ObjectWithIdAndValueSchema["id"];
@@ -67,20 +68,22 @@ export class ValueWithId<T> {
     }
 }
 
+export type RoundingMethodValue = (typeof RoundingMethod)[keyof typeof RoundingMethod];
+
 export interface RoundingOptions {
     precision: number;
-    roundingMethod: RoundingMethodEnum;
+    roundingMethod: RoundingMethodValue;
 }
 
 export const defaultRoundingOptions: RoundingOptions = {
     precision: 9,
-    roundingMethod: RoundingMethodEnum.HalfAwayFromZero,
+    roundingMethod: RoundingMethod.Bankers,
 };
 
 export class RoundedValueWithId<T> extends ValueWithId<T> {
     readonly precision: number;
 
-    readonly roundingMethod: RoundingMethodEnum;
+    readonly roundingMethod: RoundingMethodValue;
 
     constructor(id: number, value: T, options: RoundingOptions = defaultRoundingOptions) {
         super({ id, value });
@@ -91,7 +94,7 @@ export class RoundedValueWithId<T> extends ValueWithId<T> {
     override toJSON(): object {
         return {
             id: this.id,
-            value: math.roundArrayOrNumber(this.value, this.precision, this.roundingMethod),
+            value: Utils.math.roundArrayOrNumber(this.value, this.precision, this.roundingMethod),
         };
     }
 }

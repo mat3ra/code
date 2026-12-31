@@ -1,5 +1,6 @@
 import pytest
 from mat3ra.utils import assertion
+
 from . import AutoSnakeCaseTestEntity
 
 BASE = {
@@ -10,12 +11,21 @@ BASE = {
 }
 
 INSTANTIATION = [
-    {"application_name": BASE["applicationName"], "application_version": BASE["applicationVersion"],
-     "executable_name": BASE["executableName"]},
-    {"applicationName": BASE["applicationName"], "applicationVersion": BASE["applicationVersion"],
-     "executableName": BASE["executableName"]},
-    {"application_name": BASE["applicationName"], "applicationVersion": BASE["applicationVersion"],
-     "executable_name": BASE["executableName"]},
+    {
+        "application_name": BASE["applicationName"],
+        "application_version": BASE["applicationVersion"],
+        "executable_name": BASE["executableName"],
+    },
+    {
+        "applicationName": BASE["applicationName"],
+        "applicationVersion": BASE["applicationVersion"],
+        "executableName": BASE["executableName"],
+    },
+    {
+        "application_name": BASE["applicationName"],
+        "applicationVersion": BASE["applicationVersion"],
+        "executable_name": BASE["executableName"],
+    },
 ]
 
 UPDATES = [
@@ -35,12 +45,24 @@ UPDATES = [
         {"application_name": "new_value_snake", "application_version": "newVersionCamel"},
     ),
     (
-        {"application_name": "new_val", "application_version": "new_version",
-         "executable_name": "new_exec", "context_providers": ["a", "b"]},
-        {"applicationName": "new_val", "applicationVersion": "new_version",
-         "executableName": "new_exec", "contextProviders": ["a", "b"]},
-        {"application_name": "new_val", "application_version": "new_version",
-         "executable_name": "new_exec", "context_providers": ["a", "b"]},
+        {
+            "application_name": "new_val",
+            "application_version": "new_version",
+            "executable_name": "new_exec",
+            "context_providers": ["a", "b"],
+        },
+        {
+            "applicationName": "new_val",
+            "applicationVersion": "new_version",
+            "executableName": "new_exec",
+            "contextProviders": ["a", "b"],
+        },
+        {
+            "application_name": "new_val",
+            "application_version": "new_version",
+            "executable_name": "new_exec",
+            "context_providers": ["a", "b"],
+        },
     ),
 ]
 
@@ -68,10 +90,12 @@ def test_instantiation(cfg):
     entity = AutoSnakeCaseTestEntity(**cfg)
     assertion.assert_deep_almost_equal(BASE, camel(entity))
     assertion.assert_deep_almost_equal(
-        dict(application_name=BASE["applicationName"],
-             application_version=BASE["applicationVersion"],
-             executable_name=BASE["executableName"],
-             context_providers=[]),
+        dict(
+            application_name=BASE["applicationName"],
+            application_version=BASE["applicationVersion"],
+            executable_name=BASE["executableName"],
+            context_providers=[],
+        ),
         snake(entity),
     )
 

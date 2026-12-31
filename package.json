@@ -32,7 +32,10 @@
     "license": "Apache-2.0",
     "homepage": "https://github.com/mat3ra/code.js",
     "dependencies": {
-        "@types/mathjs": "^5.0.1",
+        "@mat3ra/utils": "https://github.com/mat3ra/utils/releases/download/wip-1231e3d/utils.tgz",
+        "@types/js-yaml": "^4.0.9",
+        "@types/json-schema": "^7.0.15",
+        "@types/lodash": "^4.17.28",
         "ajv": "^8.20.0",
         "ajv-formats": "^2.1.1",
         "ajv-keywords": "^5.1.0",
@@ -42,8 +45,6 @@
         "json-schema": "^0.4.0",
         "json-schema-merge-allof": "^0.8.1",
         "lodash": "^4.18.*",
-        "mathjs": "^5.10.3",
-        "mixwith": "^0.1.1",
         "nunjucks": "^3.2.4",
         "semver": "^7.8.6",
         "underscore": "^1.13.8",
@@ -61,13 +62,11 @@
         "@babel/register": "^7.29.13",
         "@babel/runtime-corejs3": "^7.29.15",
         "@mat3ra/eslint-config": "^2026.7.12-0",
-        "@mat3ra/esse": "^2026.11.25-0",
+        "@mat3ra/esse": "https://github.com/mat3ra/esse/releases/download/wip-121a66a/esse.tgz",
         "@mat3ra/tsconfig": "2024.6.3-0",
         "@types/chai": "^4.3.20",
         "@types/crypto-js": "^4.2.2",
-        "@types/js-yaml": "^4.0.9",
         "@types/json-pointer": "^1.0.34",
-        "@types/json-schema": "^7.0.15",
         "@types/json-schema-merge-allof": "^0.6.5",
         "@types/mocha": "^10.0.10",
         "@types/node": "^20.19.43",
@@ -98,7 +97,7 @@
         "@mat3ra/esse": "*"
     },
     "engines": {
-        "node": ">=12.0.0"
+        "node": ">=20.0.0"
     },
     "lint-staged": {
         "src/js/**/*.{js,ts}": "eslint --cache --fix",
