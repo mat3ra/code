@@ -1,11 +1,12 @@
 import json
 
 import pytest
+from mat3ra.code.entity import InMemoryEntitySnakeCase
 from pydantic import BaseModel, Field
 
+from . import CAMEL_CASE_CONFIG
+from . import CAMEL_CASE_CONFIG as EXPECTED_CAMEL_CASE_OUTPUT
 from . import (
-    CAMEL_CASE_CONFIG,
-    CAMEL_CASE_CONFIG as EXPECTED_CAMEL_CASE_OUTPUT,
     MIXED_CASE_CONFIG,
     REFERENCE_OBJECT_DOUBLE_NESTED_VALID,
     REFERENCE_OBJECT_INVALID,
@@ -25,11 +26,10 @@ from . import (
     ExampleNestedKeyAsClassInstanceClass,
     ExampleNestedSchema,
     ExampleSchema,
-    SampleEnum,
     SampleEntityWithEnum,
+    SampleEnum,
     SnakeCaseEntity,
 )
-from mat3ra.code.entity import InMemoryEntitySnakeCase
 
 ID_ALIAS = "_id"
 ID_VALUE = "workflow_1"
@@ -86,14 +86,26 @@ def _create_snake_case_entity_with_nones() -> SnakeCaseEntity:
 
 TO_DICT_CASES = [
     (_create_example_entity, {}, {"key1": "value1", "key2": 1}, {}, {}, "example_entity"),
-    (_create_example_entity, EXAMPLE_ENTITY_EXCLUDE_KEY2, EXAMPLE_ENTITY_EXCLUDE_KEY2_OUTPUT, {}, {},
-     "example_entity_exclude"),
+    (
+        _create_example_entity,
+        EXAMPLE_ENTITY_EXCLUDE_KEY2,
+        EXAMPLE_ENTITY_EXCLUDE_KEY2_OUTPUT,
+        {},
+        {},
+        "example_entity_exclude",
+    ),
     (_create_sample_enum_entity, {}, SAMPLE_ENUM_ENTITY_OUTPUT, {}, {TYPE_KEY: str}, "enum_entity"),
     (_create_base_id_entity, {}, EXPECTED_ID_OUTPUT, {"id": ID_VALUE}, {}, "base_id_entity"),
     (_create_child_id_entity, {}, EXPECTED_ID_OUTPUT, {"id": ID_VALUE}, {}, "child_id_entity"),
     (_create_snake_case_entity_with_nones, {}, EXPECTED_DEFAULT_NONE_OUTPUT, {}, {}, "snake_case_default_none"),
-    (_create_snake_case_entity_with_nones, KEEP_AS_NONE_KWARGS, EXPECTED_KEEP_AS_NONE_OUTPUT, {}, {},
-     "snake_case_keep_as_none"),
+    (
+        _create_snake_case_entity_with_nones,
+        KEEP_AS_NONE_KWARGS,
+        EXPECTED_KEEP_AS_NONE_OUTPUT,
+        {},
+        {},
+        "snake_case_keep_as_none",
+    ),
 ]
 
 TO_JSON_CASES = [
@@ -101,8 +113,12 @@ TO_JSON_CASES = [
     (_create_base_id_entity, {}, EXPECTED_ID_OUTPUT, "base_id_entity"),
     (_create_child_id_entity, {}, EXPECTED_ID_OUTPUT, "child_id_entity"),
     (_create_snake_case_entity_with_nones, {}, EXPECTED_DEFAULT_NONE_OUTPUT, "snake_case_default_none"),
-    (_create_snake_case_entity_with_nones, KEEP_AS_NONE_KWARGS, EXPECTED_KEEP_AS_NONE_OUTPUT,
-     "snake_case_keep_as_none"),
+    (
+        _create_snake_case_entity_with_nones,
+        KEEP_AS_NONE_KWARGS,
+        EXPECTED_KEEP_AS_NONE_OUTPUT,
+        "snake_case_keep_as_none",
+    ),
 ]
 
 

@@ -32,7 +32,7 @@
     "license": "Apache-2.0",
     "homepage": "https://github.com/mat3ra/code.js",
     "dependencies": {
-        "@mat3ra/utils": "https://github.com/mat3ra/utils/releases/download/wip-93f5911/utils.tgz",
+        "@mat3ra/utils": "https://github.com/mat3ra/utils/releases/download/wip-1231e3d/utils.tgz",
         "ajv": "^8.20.0",
         "ajv-formats": "^2.1.1",
         "ajv-keywords": "^5.1.0",

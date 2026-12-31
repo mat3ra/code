@@ -33,7 +33,6 @@ def test_named_mixin():
     assert instance.name == "TestName"
 
 
-
 def test_complex_mixin():
     # Test a complex mixin
     default_config = {"key": "value", "number": 42}

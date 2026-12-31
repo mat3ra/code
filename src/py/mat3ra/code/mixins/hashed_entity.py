@@ -20,4 +20,3 @@ class HashedEntityMixin:
     @property
     def hash(self) -> str:
         return self.calculate_hash()
-

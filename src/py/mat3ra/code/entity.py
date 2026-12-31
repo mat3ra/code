@@ -1,5 +1,6 @@
 import json
 from typing import Any, Dict, List, Optional, Type, TypeVar
+
 from mat3ra.utils.object import filter_out_none_values
 from pydantic import AliasGenerator, BaseModel, ConfigDict
 from pydantic.alias_generators import to_snake
@@ -54,9 +55,7 @@ class InMemoryEntityPydantic(BaseModel):
     def get_cls_name(self) -> str:
         return self.__class__.__name__
 
-    def to_dict(
-            self, exclude: Optional[List[str]] = None, keep_as_none: Optional[List[str]] = None
-    ) -> Dict[str, Any]:
+    def to_dict(self, exclude: Optional[List[str]] = None, keep_as_none: Optional[List[str]] = None) -> Dict[str, Any]:
         data = self.model_dump(
             mode="json",
             exclude=set(exclude) if exclude else None,
@@ -75,7 +74,7 @@ class InMemoryEntityPydantic(BaseModel):
 class InMemoryEntitySnakeCase(InMemoryEntityPydantic):
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
-        extra='allow',
+        extra="allow",
         # Generate snake_case aliases for all fields (e.g. myField -> my_field)
         alias_generator=AliasGenerator(validation_alias=to_snake, serialization_alias=lambda field_name: field_name),
         # Allow populating fields using either the original name or the snake_case alias
